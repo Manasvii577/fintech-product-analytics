@@ -2,16 +2,42 @@
 
 **Repository:** [https://github.com/Manasvii577/fintech-product-analytics](https://github.com/Manasvii577/fintech-product-analytics)
 
-End-to-end product analytics case study on a `50,000`-user FinTech dataset using **Python**, **NumPy**, **Pandas**, and **Matplotlib**.
+End-to-end product analytics case study analyzing onboarding conversion bottlenecks, monthly signup cohort retention, segment-level KYC performance, and A/B experiment lift on a `50,000`-user FinTech dataset using **Python**, **NumPy**, **Pandas**, and **Matplotlib**.
+
+## Business Problem & Objective
+In digital FinTech products, user growth depends not only on app installs, but on how smoothly users complete verification, link payment methods, reach their first transaction, and stay active over time. This project evaluates:
+1. **Onboarding Drop-Offs:** Which stage of the user funnel loses the highest share of users?
+2. **A/B Experiment Impact:** Does a **One-Click KYC** experience (`Treatment_OneClick_KYC`) statistically improve KYC completion over the standard flow (`Control_Standard_KYC`)?
+3. **Retention & Segments:** How do monthly activated cohorts retain over time, and how does KYC completion vary across acquisition channels and device types?
+
+## Dataset & Methodology
+- **Dataset (`fintech_users.csv`):** A reproducible `50,000`-user dataset generated locally via `01_generate_and_funnel.py` (`np.random.seed(42)`), capturing `user_id`, `signup_month` (`2026-01` to `2026-06`), `ab_group`, funnel stage flags (`app_install`, `phone_verified`, `kyc_completed`, `bank_linked`, `first_txn`), and segment attributes (`acquisition_channel`, `device_type` added in `03_segments_and_ci.py` with `np.random.seed(202)`).
+- **Funnel Analysis:** Computed cumulative reach (% of installs) and step-to-step conversion rates across `50,000` users to isolate stage-level friction.
+- **Statistical A/B Testing:** Evaluated KYC completion among phone-verified users (`19,512` control vs. `19,491` treatment) using a **two-proportion z-test**, absolute/relative lift, two-sided `p-value`, and a **95% confidence interval (`CI`)** on the lift.
+- **Cohort Retention:** Tracked monthly signup cohorts (`2026-01` to `2026-06`) across periods `M0` through `M5`, with `NaN` marking future periods not yet observed within the window.
 
 ## Key Findings
-- **Onboarding Funnel Bottleneck:** Out of `50,000` app installs, `13,163` users (`26.33%`) completed their first transaction, with **KYC Completion** (`58.75%` step conversion from `39,003` phone-verified users to `22,913` KYC-completed users) acting as the primary funnel bottleneck.
-- **Statistical A/B Test (`One-Click KYC`):** Treatment reached **63.77%** KYC completion (`12,430 / 19,491`) vs. **53.73%** in Control (`10,483 / 19,512`)—a **+10.05 percentage point** (`+18.70%` relative) lift (`Z = 20.15`, `p < 0.001`, **95% CI: `[+9.08 pp, +11.02 pp]`**).
-- **Channel & Device Segments:** Among phone-verified users, **Referral** (`62.21%`) and **Organic** (`58.65%`) outperformed **Paid_Ads** (`55.29%`), while **iOS** (`61.05%`) outperformed **Android** (`57.08%`).
-- **Cohort Retention:** Monthly signup cohorts (`2026-01` to `2026-06`) show drop-off from `M0` (`100%`) to `M1` (`~49.9%–54.0%`), stabilizing around `26.7%` at `M5` for the `2026-01` cohort.
+- **Primary Funnel Bottleneck:** Out of `50,000` app installs, `13,163` users (`26.33%`) completed their first transaction. The sharpest step drop-off occurs between **Phone Verified** (`39,003` users, `78.01%`) and **KYC Completed** (`22,913` users, `45.83%` of installs), representing a **`58.75%` step conversion rate**—whereas **Bank Linked** (`71.51%` step conversion) and **First Transaction** (`80.33%` step conversion) convert more strongly once KYC is finished.
+- **A/B Test Lift (`One-Click KYC`):** Among phone-verified users, **Treatment** achieved **`63.77%`** KYC completion (`12,430 / 19,491`) compared to **`53.73%`** in **Control** (`10,483 / 19,512`)—delivering a **`+10.05` percentage point** (`+18.70%` relative) lift with **`Z = 20.15`**, **`p < 0.001`**, and a **95% CI of `[+9.08 pp, +11.02 pp]`**.
+- **Channel & Device Segments:** Among phone-verified users, **Referral** (`62.21%`, `4,812 / 7,735`) and **Organic** (`58.65%`, `10,255 / 17,485`) outperformed **Paid_Ads** (`55.29%`, `7,621 / 13,783`), while **iOS** (`61.05%`, `6,534 / 10,703`) outperformed **Android** (`57.08%`, `16,154 / 28,300`).
+- **Cohort Retention:** Activated cohorts (`1,794` to `2,420` users per month) show post-`M0` drop-off into `M1` (`~49.9%–54.0%`) and `M2` (`~38.6%–42.4%`), reaching `26.7%` retention at `M5` for the `2026-01` cohort.
 
-## Project Structure
-- `01_generate_and_funnel.py` — Generates `fintech_users.csv` (`50,000` users), computes onboarding conversion funnel metrics, and exports `onboarding_funnel.png`.
-- `02_ab_test_and_cohorts.py` — Runs two-proportion z-test on KYC completion, computes monthly cohort retention tables, and exports `cohort_retention.png`.
-- `03_segments_and_ci.py` — Analyzes KYC completion by acquisition channel and device type, computes the 95% confidence interval for lift, and exports `segment_kyc_breakdown.png`.
-- `onboarding_funnel.png`, `cohort_retention.png` & `segment_kyc_breakdown.png` — Visual charts summarizing funnel drop-offs, cohort retention, and segment performance.
+## Project Structure & Visual Outputs
+- `01_generate_and_funnel.py` — Generates `fintech_users.csv`, calculates stage-wise funnel conversion, and exports `onboarding_funnel.png`.
+- `02_ab_test_and_cohorts.py` — Runs the two-proportion z-test on KYC completion, builds the monthly cohort retention table, and exports `cohort_retention.png`.
+- `03_segments_and_ci.py` — Breaks down KYC completion by acquisition channel and device type, calculates the 95% confidence interval for A/B lift, and exports `segment_kyc_breakdown.png`.
+- `onboarding_funnel.png`, `cohort_retention.png`, `segment_kyc_breakdown.png` — Visual charts generated by the analysis scripts.
+- `.gitignore` — Excludes raw/generated CSV files (`*.csv`), cache directories (`__pycache__/`), and notebook checkpoints.
+
+## Limitations
+- The underlying dataset is generated via local Python scripts with fixed probability parameters rather than sourced from a live production FinTech data warehouse.
+- Segment breakdowns and cohort retention figures reflect modeled probabilities and do not capture real-world network failures, third-party KYC vendor outages, or external seasonal shocks.
+- Downstream monetization, repeat transaction depth, and net revenue/LTV impact are not modeled in this version.
+
+## How to Run
+Run the scripts sequentially from the project root directory:
+
+```bash
+python 01_generate_and_funnel.py
+python 02_ab_test_and_cohorts.py
+python 03_segments_and_ci.py
