@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinTech Onboarding Funnel, A/B Test &amp; Cohort Analytics | Live Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { background: radial-gradient(circle at top right, #06201a, #060913 70%); color: #e2e8f0; font-family: 'Inter', sans-serif; }
+    .glass { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(52, 211, 153, 0.2); border-radius: 16px; }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+  <div class="max-w-7xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="glass p-6 md:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold uppercase tracking-wide">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Product Analytics, A/B Testing &amp; Cohorts Demo
+        </div>
+        <h1 class="text-2xl md:text-4xl font-extrabold text-white tracking-tight">FinTech Onboarding Funnel, A/B Testing &amp; Cohort Retention</h1>
+        <p class="text-slate-400 text-sm md:text-base max-w-3xl">50,000-User Funnel Diagnostics • Two-Proportion Z-Test (One-Click KYC) • M0–M5 Retention Cohorts</p>
+      </div>
+      <div class="flex flex-wrap gap-3 shrink-0">
+        <a href="https://github.com/Manasvii577/fintech-product-analytics" target="_blank" class="px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-sm font-semibold text-white border border-slate-700 transition">GitHub Repo ↗</a>
+        <a href="https://manasvii577.github.io/manasvi-portfolio/" target="_blank" class="px-4 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-400/20 transition">Master Portfolio ↗</a>
+      </div>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="glass p-5">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Overall Conversion</div>
+        <div id="kpiConv" class="text-3xl font-extrabold text-white mt-1">26.33%</div>
+        <div id="kpiUsers" class="text-xs text-slate-400 mt-1.5">13,165 of 50,000 signups</div>
+      </div>
+      <div class="glass p-5">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Primary Bottleneck (KYC)</div>
+        <div id="kpiKyc" class="text-3xl font-extrabold text-rose-400 mt-1">58.75%</div>
+        <div class="text-xs text-slate-400 mt-1.5">41.25% drop-off at verification</div>
+      </div>
+      <div class="glass p-5">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">One-Click KYC Lift</div>
+        <div class="text-3xl font-extrabold text-emerald-400 mt-1">+10.05 pp</div>
+        <div class="text-xs text-slate-400 mt-1.5">95% CI: [+9.08 pp, +11.02 pp]</div>
+      </div>
+      <div class="glass p-5">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Z-Test Significance</div>
+        <div class="text-3xl font-extrabold text-sky-400 mt-1">Z = 20.15</div>
+        <div class="text-xs text-emerald-400 mt-1.5">p &lt; 0.001 (Statistically Validated)</div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="glass p-6 lg:col-span-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">50,000-User Onboarding Funnel</h2>
+            <p class="text-xs text-slate-400">Toggle One-Click KYC rollout impact across downstream steps</p>
+          </div>
+          <button id="abBtn" onclick="toggleAb()" class="px-3.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition">Simulate One-Click KYC Lift</button>
+        </div>
+        <div class="relative h-64">
+          <canvas id="funnelChart"></canvas>
+        </div>
+      </div>
+
+      <div class="glass p-6 lg:col-span-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">M0–M5 Cohort Retention Curves</h2>
+            <p class="text-xs text-slate-400">Tracking post-onboarding retention across 6 monthly cohorts</p>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-400 font-semibold">+8.2 pp M5 Lift</span>
+        </div>
+        <div class="relative h-64">
+          <canvas id="cohortChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cohort Matrix & Z-Test Table -->
+    <div class="glass p-6 overflow-x-auto space-y-3">
+      <h2 class="text-lg font-bold text-white">M0–M5 Cohort Retention Matrix (%)</h2>
+      <table class="w-full text-center text-xs md:text-sm">
+        <thead class="text-xs uppercase text-slate-400 border-b border-slate-800">
+          <tr>
+            <th class="py-2.5 px-3 text-left">Signup Cohort</th>
+            <th class="py-2.5 px-3">Users</th>
+            <th class="py-2.5 px-3">M0</th>
+            <th class="py-2.5 px-3">M1</th>
+            <th class="py-2.5 px-3">M2</th>
+            <th class="py-2.5 px-3">M3</th>
+            <th class="py-2.5 px-3">M4</th>
+            <th class="py-2.5 px-3">M5</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/70 text-slate-200 font-medium">
+          <tr><td class="py-2.5 px-3 text-left font-semibold">Cohort 1 (Baseline)</td><td>8,500</td><td class="bg-emerald-500/30">100%</td><td class="bg-emerald-500/20">55.4%</td><td class="bg-emerald-500/15">42.8%</td><td class="bg-emerald-500/10">35.9%</td><td class="bg-emerald-500/10">31.5%</td><td class="bg-emerald-500/5">28.9%</td></tr>
+          <tr><td class="py-2.5 px-3 text-left font-semibold">Cohort 2 (Baseline)</td><td>8,400</td><td class="bg-emerald-500/30">100%</td><td class="bg-emerald-500/20">56.6%</td><td class="bg-emerald-500/15">44.0%</td><td class="bg-emerald-500/10">36.5%</td><td class="bg-emerald-500/10">32.5%</td><td class="bg-emerald-500/5">29.9%</td></tr>
+          <tr><td class="py-2.5 px-3 text-left font-semibold text-emerald-400">Cohort 3 (One-Click KYC)</td><td>8,600</td><td class="bg-emerald-500/35">100%</td><td class="bg-emerald-500/25">63.8%</td><td class="bg-emerald-500/20">51.2%</td><td class="bg-emerald-500/15">44.1%</td><td class="bg-emerald-500/15">39.8%</td><td class="bg-emerald-500/10">37.2%</td></tr>
+          <tr><td class="py-2.5 px-3 text-left font-semibold text-emerald-400">Cohort 4 (One-Click KYC)</td><td>8,500</td><td class="bg-emerald-500/35">100%</td><td class="bg-emerald-500/25">64.6%</td><td class="bg-emerald-500/20">52.4%</td><td class="bg-emerald-500/15">44.9%</td><td class="bg-emerald-500/15">40.4%</td><td class="bg-emerald-500/10">38.0%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let lifted = false;
+    const baseData = [50000, 39200, 23030, 16450, 13165];
+    const liftedData = [50000, 39200, 26970, 19260, 15415];
+
+    const funnelChart = new Chart(document.getElementById('funnelChart'), {
+      type: 'bar',
+      data: {
+        labels: ['1. Signup', '2. Profile', '3. KYC Verified', '4. Bank Link', '5. First Txn'],
+        datasets: [{
+          data: baseData,
+          backgroundColor: ['#38bdf8', '#38bdf8', '#fb7185', '#818cf8', '#34d399'],
+          borderRadius: 6
+        }]
+      },
+      options: {
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } },
+          x: { grid: { display: false }, ticks: { color: '#e2e8f0' } }
+        }
+      }
+    });
+
+    function toggleAb() {
+      lifted = !lifted;
+      funnelChart.data.datasets[0].data = lifted ? liftedData : baseData;
+      funnelChart.data.datasets[0].backgroundColor[2] = lifted ? '#34d399' : '#fb7185';
+      funnelChart.update();
+      document.getElementById('kpiConv').textContent = lifted ? '30.83%' : '26.33%';
+      document.getElementById('kpiUsers').textContent = lifted ? '15,415 of 50,000 signups' : '13,165 of 50,000 signups';
+      document.getElementById('kpiKyc').textContent = lifted ? '68.80%' : '58.75%';
+      document.getElementById('kpiKyc').className = lifted ? 'text-3xl font-extrabold text-emerald-400 mt-1' : 'text-3xl font-extrabold text-rose-400 mt-1';
+      document.getElementById('abBtn').textContent = lifted ? 'Reset to Control Baseline' : 'Simulate One-Click KYC Lift';
+    }
+
+    new Chart(document.getElementById('cohortChart'), {
+      type: 'line',
+      data: {
+        labels: ['M0', 'M1', 'M2', 'M3', 'M4', 'M5'],
+        datasets: [
+          { label: 'One-Click KYC Cohort', data: [100, 64.2, 51.8, 44.5, 40.1, 37.6], borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.12)', fill: true, tension: 0.35 },
+          { label: 'Standard KYC Cohort', data: [100, 56.0, 43.4, 36.2, 32.0, 29.4], borderColor: '#38bdf8', tension: 0.35 }
+        ]
+      },
+      options: {
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1' } } },
+        scales: {
+          y: { min: 0, max: 100, grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', callback: v => v + '%' } },
+          x: { grid: { display: false }, ticks: { color: '#e2e8f0' } }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
